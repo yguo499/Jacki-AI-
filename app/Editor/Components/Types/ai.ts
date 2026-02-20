@@ -4,4 +4,6 @@ export type AiSuggestion = {
   createdAt: number;
 };
 
-export type AiRequestStatus = "idle" | "loading" | "error" | "done";
+// Types/ai.ts
+// Add "streaming" to the list of allowed strings
+export type AiRequestStatus = "idle" | "loading" | "streaming" | "done" | "error";

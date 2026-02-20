@@ -4,7 +4,6 @@ import { ChangeTracker } from "../Services/ChangeTracker";
 export const ChangeMonitor = Extension.create<{ tracker: ChangeTracker }>({
   name: 'changeMonitor',
 
-  // Pass the tracker instance when initializing the editor
   addOptions() {
     return {
       tracker: null as any,
@@ -12,30 +11,26 @@ export const ChangeMonitor = Extension.create<{ tracker: ChangeTracker }>({
   },
 
   onTransaction({ transaction }) {
-    // 1. Ignore transactions that don't change the doc (e.g., selection changes)
     if (!transaction.docChanged) return;
 
     const tracker = this.options.tracker as ChangeTracker | null;
     if (!tracker) return;
     
-    // 2. Iterate through "Steps" (Atomic changes)
-    transaction.steps.forEach((step) => {
-      // In ProseMirror, a "ReplaceStep" covers Insert, Delete, and Paste.
-      // We rely on the JSON representation to easily parse it.
+    transaction.steps.forEach((step, index) => {
       const jsonStep = step.toJSON();
       
       if (jsonStep.stepType === "replace") {
         const { from, to, slice } = jsonStep;
         
-        // slice.content is the fragment being inserted.
-        // If it has content, we extract the text.
-        // Note: This simple extractor handles plain text. 
-        // For complex nodes (images), you might want to log "[Image Inserted]"
+        // 1. Calculate the PLAIN TEXT index instead of the ProseMirror position.
+        // We use transaction.docs to look at the document state right before this specific step was applied.
+        const docBeforeStep = transaction.docs[index]; 
+        const plainTextPosition = docBeforeStep.textBetween(0, from, '\n').length;
+        
         let insertedText = "";
         if (slice && slice.content) {
           slice.content.forEach((node: any) => {
             if (node.text) insertedText += node.text;
-            // Handle newlines for blocks
             else if (node.type === "paragraph") insertedText += "\n";
           });
         }
@@ -44,24 +39,28 @@ export const ChangeMonitor = Extension.create<{ tracker: ChangeTracker }>({
         const isDelete = from !== to && insertedText.length === 0;
         const isReplace = from !== to && insertedText.length > 0;
 
+        // 2. Use the translated 'plainTextPosition' for the tracker
         if (isInsert) {
           tracker.addChange({
             action: "insert",
-            position: from,
+            position: plainTextPosition,
             content: insertedText,
           });
         } else if (isDelete) {
+          // We also need to calculate how many plain-text characters are actually being deleted
+          const deletedText = docBeforeStep.textBetween(from, to, '\n');
           tracker.addChange({
             action: "delete",
-            position: from,
-            deletedLength: to - from,
+            position: plainTextPosition,
+            deletedLength: deletedText.length, 
           });
         } else if (isReplace) {
+          const deletedText = docBeforeStep.textBetween(from, to, '\n');
           tracker.addChange({
             action: "replace",
-            position: from,
+            position: plainTextPosition,
             content: insertedText,
-            deletedLength: to - from,
+            deletedLength: deletedText.length,
           });
         }
       }

@@ -31,7 +31,6 @@ import AiSuggestion from "./Ai/AiSuggestion";
 import { useAiCompletion } from "./Hooks/useAiAutocomplete";
 import { ChangeMonitor } from "./Extensions/ChangeMonitor";
 import { ChangeTracker } from "./Services/ChangeTracker";
-//import { requestWithCache } from "./Hooks/useAiAutocomplete";
 import "./TiptapEditor.css";
 import "./Styles/AiAutocomplete.css";
 
@@ -129,7 +128,6 @@ const TiptapEditor = () => {
       const now = Date.now();
       const fullText = editorInstance.getText();
       const cursorIndex = editorInstance.state.selection.from;
-      const docSize = editorInstance.state.doc.content.size;
 
       const isStale = now - lastCacheTimestamp > CACHE_TTL;
       const isFull = changeTracker.needsSquash();
@@ -161,18 +159,12 @@ const TiptapEditor = () => {
     },
     [currentCacheId, lastCacheTimestamp, changeTracker, aiActions],
   );
+
   const handleEditorUpdate = useCallback(
     async ({ editor, transaction }: any) => {
-      if (!editor || !aiState.enabled || !transaction.docChanged) return;
-
-      if (aiState.suggestion) aiActions.clear();
-
-      const { beforeCursor } = selectStandardContext(editor);
-      if (beforeCursor.trim().length < 3) return;
-
-      await aiActions.requestWithContext(editor); // Reset 1s timer
+      await aiActions.requestWithContext(editor);
     },
-    [aiState.enabled, aiState.suggestion, aiActions],
+    [aiActions],
   );
 
   // --- 3. STABLE REF & DEBOUNCE ---
@@ -185,7 +177,13 @@ const TiptapEditor = () => {
       if (!editor || !aiState.suggestion) return;
       if (event.key === "Tab") {
         event.preventDefault();
-        editor.chain().focus().insertContent(aiState.suggestion).run();
+        // Tag this transaction so the AI doesn't react to its own insertion
+        editor
+          .chain()
+          .focus()
+          .insertContent(aiState.suggestion)
+          .setMeta("preventAi", true)
+          .run();
         aiActions.accept();
       }
       if (event.key === "Escape") aiActions.reject();
@@ -193,37 +191,41 @@ const TiptapEditor = () => {
     [aiActions, aiState.suggestion, editor],
   );
 
+  // 🛑 Debounce the decision process so it waits for the user to pause
+  const debouncedAiProcess = useMemo(
+    () =>
+      debounce(({ editor: editorInstance, transaction }: any) => {
+        const nonSpaceCount = countNonSpaceChars(editorInstance.getText());
+
+        if (nonSpaceCount < NON_SPACE_CACHE_THRESHOLD) {
+          handleEditorUpdate({ editor: editorInstance, transaction });
+        } else {
+          handleCacheEditor(editorInstance);
+        }
+      }, 800), // 800ms wait
+    [countNonSpaceChars, handleEditorUpdate, handleCacheEditor],
+  );
+
   const handleAiUpdate = useCallback(
     ({ editor, transaction }: any) => {
-      if (!editor || !transaction.docChanged) return;
-
-      const nonSpaceCount = countNonSpaceChars(editor.getText());
-
-      // Path 1: Short documents (Standard Request)
-      if (nonSpaceCount < NON_SPACE_CACHE_THRESHOLD) {
-        handleEditorUpdate({ editor, transaction });
+      // 🛑 Ignore updates if document didn't change OR if it was an AI insertion
+      if (
+        !editor ||
+        !transaction.docChanged ||
+        transaction.getMeta("preventAi")
+      )
         return;
-      }
 
-      // Path 2: Long documents (Cached Request)
       if (!aiState.enabled) return;
       if (aiState.suggestion) aiActions.clear();
 
       const { beforeCursor } = selectStandardContext(editor);
       if (beforeCursor.trim().length < 3) return;
 
-      // ✅ Call the handler directly.
-      // The actual API call inside it (aiActions.requestWithCache) is throttled by your hook!
-      handleCacheEditor(editor);
+      // Send to the debounced processor
+      debouncedAiProcess({ editor, transaction });
     },
-    [
-      aiState.enabled,
-      aiState.suggestion,
-      aiActions,
-      countNonSpaceChars,
-      handleEditorUpdate,
-      handleCacheEditor, // Updated dependency array
-    ],
+    [aiState.enabled, aiState.suggestion, aiActions, debouncedAiProcess],
   );
 
   useEffect(() => {

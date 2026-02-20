@@ -34,14 +34,28 @@ export function buildCacheCreationPrompt(context: CacheCreationContext): string 
   const titleHeader = documentTitle ? `Title: ${documentTitle}\n` : "";
 
   return `
-${titleHeader}
-SYSTEM CONTEXT:
+[ROLE]
+You are an expert co-writer and autocomplete engine.
+
+[SYSTEM CONTEXT]
 The following is the BASE SNAPSHOT of the user's document.
 Use this content as your long-term memory for future requests.
 
 --- START OF BASE DOCUMENT ---
-${fullText}
+${titleHeader}${fullText}
 --- END OF BASE DOCUMENT ---
+
+[IMMEDIATE TASK]
+Based on the document above, seamlessly continue the text from the exact point it leaves off at the end of the document.
+Predict the most logical next 5-15 words.
+
+[STRICT RULES]
+1. Return ONLY the continuation text.
+2. DO NOT include any conversational acknowledgment (e.g., "Okay, I got it", "Here is the continuation:").
+3. DO NOT repeat the last few words of the base document.
+4. If the document ends in the middle of a sentence, finish the sentence.
+
+[COMPLETION START]
   `.trim();
 }
 
@@ -81,6 +95,16 @@ To ensure accuracy, here is the immediate text around the cursor:
 
 TASK: Complete the text naturally starting from the cursor position.
 Return ONLY the completion text.
+[STRICT EXECUTION RULES]
+1. SENTENCE COMPLETION (PRIMARY): If the final sentence in <text_before_cursor> is grammatically incomplete, your first priority is to finish it with high technical detail. 
+2. SENTENCE COMPLETION (SECONDARY): Any new sentences you start MUST be fully completed. Do not end your output mid-sentence or mid-clause. 
+3. ELABORATION: Once the initial thought is completed, generate a detailed expansion. Aim for 150-200 words of rigorous technical content that matches the depth of the document.
+4. BRIDGING: If <text_after_cursor> exists, ensure the final sentence of your generation transitions smoothly into the beginning of the after-context.
+5. NO REPETITION: Do not mirror or repeat text that already exists in the provided context.
+6. FORMAT: Output strictly the raw text to be inserted. No labels, no quotes, no conversational filler.
+
+[INSTRUCTION]
+Analyze the tone and subject matter. Complete the current thought and expand upon it with academic precision. Ensure every sentence you generate is terminated with appropriate punctuation.
 `.trim();
 }
 

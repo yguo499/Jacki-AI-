@@ -44,22 +44,34 @@ const request = useCallback(async (prompt: string, cacheId?: string) => {
 
   setLoading(true);
   setStatus("loading");
-  setSuggestion(""); // Reset for new stream
+  setSuggestion("");
 
   try {
     const stream = aiClientStream({ prompt, cacheId, signal: controller.signal });
     
     let fullText = "";
+    let lastRenderTime = 0;
+
     for await (const chunk of stream) {
       fullText += chunk;
-      setSuggestion(fullText); // Reactively update ghost text
-      setStatus("streaming");
+      
+      const now = Date.now();
+      // Only trigger a React re-render at most once every 50ms
+      if (now - lastRenderTime > 50) {
+        setSuggestion(fullText); 
+        setStatus("streaming");
+        lastRenderTime = now;
+      }
     }
     
+    // 💡 FLUSH: Make sure the very last chunk is always rendered when done
+    setSuggestion(fullText);
     setStatus("done");
+    
   } catch (error: any) {
-    if (error.name === "AbortError") return;
+    if (error.name === "AbortError") return; // Silently ignore aborts
     setStatus("error");
+    console.error("AI Stream Error:", error);
   } finally {
     setLoading(false);
   }

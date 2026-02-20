@@ -1,3 +1,4 @@
+export const runtime = 'edge'; // <--- This is the magic line
 type GeminiResponse = {
   candidates?: Array<{
     content?: {
@@ -6,11 +7,6 @@ type GeminiResponse = {
   }>;
   error?: { message?: string };
 };
-
-function extractText(payload: GeminiResponse): string {
-  const parts = payload?.candidates?.[0]?.content?.parts ?? [];
-  return parts.map((part) => part.text ?? "").join("");
-}
 
 export async function POST(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -32,13 +28,10 @@ export async function POST(request: Request) {
 
   const model = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [
           {
@@ -47,25 +40,40 @@ export async function POST(request: Request) {
           },
         ],
         generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 800,
+          temperature: 0.3,
+          maxOutputTokens: 500,
         },
       }),
     },
   );
 
-  const data = (await response.json().catch(() => ({}))) as GeminiResponse;
+  if (response.ok && response.body) {
+    return new Response(response.body, {
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+      },
+    });
+  }
+
+  const raw = await response.text().catch(() => "");
+  let data = {} as GeminiResponse;
+  try {
+    data = raw ? (JSON.parse(raw) as GeminiResponse) : {};
+  } catch {
+    data = {};
+  }
   if (!response.ok) {
     return new Response(
       JSON.stringify({
-        error: data?.error?.message ?? "Gemini request failed",
+        error: (data?.error?.message ?? raw) || "Gemini request failed",
       }),
       { status: response.status, headers: { "Content-Type": "application/json" } },
     );
   }
-
-  const text = extractText(data);
-  return new Response(JSON.stringify({ text }), {
-    headers: { "Content-Type": "application/json" },
-  });
+  return new Response(
+    JSON.stringify({ error: "Missing Gemini response body" }),
+    { status: 502, headers: { "Content-Type": "application/json" } },
+  );
 }
