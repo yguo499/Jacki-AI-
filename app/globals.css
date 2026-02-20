@@ -2,9 +2,24 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #fff6f6;
+}
+/* TiptapEditor.css */
+
+.ProseMirror {
+  /* This ensures every piece of text inside the editor is pure black */
+  color: #000000 !important; 
+  /* Sets the typing cursor (caret) color to match */
+  caret-color: #000000;
 }
 
+/* Ensure headers don't inherit a different color from your global theme */
+.ProseMirror h1, 
+.ProseMirror h2, 
+.ProseMirror h3,
+.ProseMirror p {
+  color: #000000;
+}
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -14,7 +29,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
+    --background: #fff9f9;
     --foreground: #ededed;
   }
 }

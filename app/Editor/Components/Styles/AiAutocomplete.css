@@ -1,0 +1,146 @@
+.ai-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.ai-suggestion__text {
+  flex: 1;
+  font-size: 13px;
+  color: #111827;
+}
+
+.ai-suggestion__actions button {
+  font-size: 12px;
+}
+
+.ai-overlay {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.ai-toolbar button {
+  font-size: 13px;
+}
+
+.ai-autocomplete-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #dadce0;
+  background: #ffffff;
+}
+
+.ai-autocomplete-bar__group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-autocomplete-bar button {
+  font-size: 13px;
+  padding: 6px 10px;
+  border: 1px solid #dadce0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #000000;
+}
+
+.ai-autocomplete-status {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.ai-autocomplete-bar button:disabled {
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.ai-reference-panel {
+  margin-top: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px;
+  background: #ffffff;
+  max-width: 720px;
+}
+
+.ai-reference-panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.ai-reference-panel__title {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.ai-reference-panel__query {
+  margin-bottom: 10px;
+}
+
+.ai-reference-panel__label {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.ai-reference-panel__text {
+  font-size: 13px;
+  color: #111827;
+  margin-top: 4px;
+}
+
+.ai-reference-panel__actions {
+  margin-bottom: 10px;
+}
+
+.ai-reference-panel__error {
+  color: #b91c1c;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.ai-reference-panel__results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-reference-panel__result {
+  text-align: left;
+  padding: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.ai-reference-panel__result-title {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.ai-reference-panel__result-snippet {
+  font-size: 12px;
+  color: #374151;
+  margin-top: 4px;
+}
+
+.ai-reference-panel__result-source {
+  font-size: 11px;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+.ai-ghost-text {
+  opacity: 0.5;
+}

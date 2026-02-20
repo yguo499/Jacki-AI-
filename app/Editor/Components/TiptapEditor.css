@@ -1,0 +1,168 @@
+/* 1. The "Desk" - The area behind the paper */
+.editor-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+    background-color: #f0f2f5; /* Subtle grey desk */
+    overflow: hidden;
+  }
+  
+  /* 2. Professional Toolbar */
+/* TiptapEditor.css */
+
+/* The Toolbar Shell */
+.menu-bar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 6px 15px;
+    background-color: #ffffff;
+    border-bottom: 1px solid #dadce0;
+    gap: 4px; /* Tight space between buttons */
+    z-index: 50;
+  }
+  
+  /* Logical Groups (History, Format, Structure) */
+  .button-group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  
+  /* Vertical Divider between groups */
+  .divider {
+    width: 1px;
+    height: 20px;
+    background-color: #dadce0;
+    margin: 0 8px;
+  }
+  
+  /* Professional Button Style */
+  .menu-bar button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: #444746;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.1s;
+  }
+
+  .page-break-button {
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1f1f1f;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  .page-break-button:hover:not(:disabled) {
+    background-color: #f1f3f4;
+  }
+  
+  .menu-bar button:hover:not(:disabled) {
+    background-color: #f1f3f4;
+  }
+  
+  /* The 'Active' blue state for Bold, Italic, etc. */
+  .menu-bar button.is-active {
+    background-color: #e8f0fe;
+    color: #0b57d0;
+  }
+  
+  .menu-bar button:disabled {
+    color: #c4c7c5;
+    cursor: not-allowed;
+  }
+  
+  /* Special styling for the Black Text button symbol */
+  .black-text-icon {
+    border-bottom: 3px solid #000;
+    line-height: 1;
+    font-weight: bold;
+  }
+  
+  /* 3. The Scrollable Desk Area */
+  .page-viewport {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 40px 20px; /* Space above and below the pages */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+
+  .ai-floating {
+    position: sticky;
+    top: 12px;
+    width: min(720px, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 5;
+  }
+
+  /* ProseMirror hosts multiple pages */
+  .ProseMirror {
+    outline: none;
+    color: #000000 !important;
+    font-family: "Times New Roman", Times, serif; /* Or Arial/Inter */
+    font-size: 11pt; /* Standard Word font size */
+    line-height: 1.5; /* Proper document line spacing */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px; /* Spacing between pages */
+    width: 100%;
+  }
+
+  /* 4. The "A4 Paper" */
+  .page {
+    background: white;
+    width: 210mm; /* A4 width */
+    height: 297mm; /* A4 height */
+    padding: 20mm; /* Standard margins */
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); /* Soft shadow for depth */
+    border: 1px solid #e0e0e0;
+    cursor: text;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  
+  /* 5. Typography Polish */
+  .ProseMirror p {
+    margin-bottom: 1em;
+  }
+  
+  .ProseMirror h1 { font-size: 24pt; margin-top: 0.5em; }
+  .ProseMirror h2 { font-size: 18pt; margin-top: 0.5em; }
+  
+  /* Placeholder text */
+  .ProseMirror p.is-editor-empty:first-child::before {
+    color: #adb5bd;
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+  }
+  @media (max-width: 900px) {
+    .page {
+      width: calc(100vw - 40px);
+      min-height: auto;
+      padding: 16px;
+    }
+  }
+  
